@@ -1,1 +1,4 @@
 * text=auto
+
+# PDFs are binary — guard against `* text=auto` CRLF corruption
+*.pdf binary

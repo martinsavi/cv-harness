@@ -19,3 +19,26 @@ build/
 
 # Local plan/evidence artifacts
 .omo/
+
+# LaTeX auxiliary files (regenerable; never commit)
+*.aux
+*.log
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.bbl
+*.blg
+*.toc
+*.lof
+*.lot
+*.nav
+*.snm
+*.vrb
+*.dvi
+*.ps
+*.idx
+*.ilg
+*.ind
+*.bcf
+*.run.xml
