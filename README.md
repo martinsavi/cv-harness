@@ -1,7 +1,8 @@
 # test
 
 Career repo: work experiences, job postings, and the tailored CVs generated from them. What it
-produces and why is in [`AGENTS.md`](AGENTS.md).
+produces, the rules that constrain it, and how to build and commit are all in
+[`CLAUDE.md`](CLAUDE.md).
 
 ## Folder tree
 
@@ -18,9 +19,9 @@ produces and why is in [`AGENTS.md`](AGENTS.md).
 │   ├── specs/              accepted capability specs
 │   └── config.yaml         repo invariants injected into every generated planning artifact
 ├── .claude/
-│   ├── skills/             Claude Code skills — compile-tex (build + verify) and the openspec-* set
+│   ├── skills/             skills — compile-tex (build + verify) and the openspec-* set; opencode
+│   │                       discovers these too, so each skill is defined exactly once
 │   └── commands/opsx/      OpenSpec slash commands
-├── .opencode/              opencode's openspec-* skills and commands (CLI-managed)
 ├── .vscode/settings.json   LaTeX Workshop config and pinned git decoration keys
 ├── opencode.jsonc          opencode harness — agent roster, model routing, edit permissions
 ├── .gitattributes          * text=auto with *.pdf binary
@@ -44,6 +45,9 @@ panel (Ctrl+Shift+G) within a few seconds — no folder reopen required. If the 
 
 ## Where to look next
 
-- [`AGENTS.md`](AGENTS.md) — what this repo produces and how information flows through it
-- [`CLAUDE.md`](CLAUDE.md) — the invariants and the source-of-truth map
-- [`CONTRIBUTING.md`](CONTRIBUTING.md) — LaTeX toolchain, build and clean commands, git workflow
+[`CLAUDE.md`](CLAUDE.md) is the single agent-facing document — objective and information flow, the
+invariants, the source-of-truth map, the LaTeX toolchain and build commands, and the git workflow.
+
+`opencode.jsonc` at the root is the complete opencode configuration; there is no `.opencode/`
+directory. If the OpenSpec CLI is ever reinstalled, run it with `--tools claude` only — `--tools
+opencode` recreates `.opencode/` with duplicate copies of the skills already in `.claude/skills/`.
