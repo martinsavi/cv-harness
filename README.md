@@ -12,8 +12,9 @@ produces, the rules that constrain it, and how to build and commit are all in
 │   ├── experiences/        the factual record — education, full-time, internships, research,
 │   │                       side projects, and absences.md (confirmed negative facts); the only
 │   │                       source of facts a CV may claim
-│   ├── applications/       one directory per application — posting.md, research/ dossiers,
-│   │                       match.md, the tailored cv_<slug>.tex + .pdf, and report.md
+│   ├── applications/       one directory per application — posting.md, research/ (search_plan.json,
+│   │                       findings.json, and dossiers), match.md, the tailored cv_<slug>.tex
+│   │                       + .pdf, and report.md
 │   ├── templates/          cv_template.tex (PT) and cv_template_en.tex (EN) — the shared
 │   │                       preamble and style; every tailored CV clones one of them
 │   └── backlog.md          open questions raised by match-experiences gaps and partials,
@@ -24,10 +25,19 @@ produces, the rules that constrain it, and how to build and commit are all in
 │   └── config.yaml         repo invariants injected into every generated planning artifact
 ├── .claude/
 │   ├── skills/             skills — the six application-pipeline stages, interview-experiences
-│   │                       (with references/what-interviewers-look-for.md, the cited interviewer
-│   │                       research), compile-tex (build + verify), ste-writer, and the
-│   │                       openspec-* set; opencode discovers these too, so each skill is
-│   │                       defined exactly once
+│   │   │                   (with references/what-interviewers-look-for.md, the cited interviewer
+│   │   │                   research), compile-tex (build + verify), ste-writer, research-company
+│   │   │                   (with scripts/scraper.py and sources/ per-market packs), and the
+│   │   │                   openspec-* set; opencode discovers these too, so each skill is
+│   │   │                   defined exactly once
+│   │   └── research-company/
+│   │       ├── scripts/
+│   │       │   └── scraper.py      plan/validate harness
+│   │       └── sources/            per-market source packs
+│   │           ├── markets.json
+│   │           ├── global.json
+│   │           ├── br.json
+│   │           └── us.json
 │   └── commands/opsx/      OpenSpec slash commands
 ├── .vscode/settings.json   LaTeX Workshop config and pinned git decoration keys
 ├── opencode.jsonc          opencode harness — agent roster, model routing, edit permissions
