@@ -25,7 +25,7 @@ Skip this step if `pdflatex --version` already works without it.
 
 ### 2. Identify the .tex file
 
-From the user's prompt or context, identify which `.tex` file to compile. If the user says "compile my CV" without specifying which one, compile ALL `.tex` files in `src/me/cvs/` (currently `cv_template.tex` and `cv_template_en.tex`).
+From the user's prompt or context, identify which `.tex` file to compile. If the user says "compile my CV" without specifying which one, compile ALL `.tex` files in `src/me/templates/` (currently `cv_template.tex` and `cv_template_en.tex`).
 
 ### 3. Compile with pdflatex (TWO passes)
 
@@ -38,9 +38,10 @@ Both passes must exit 0. If a pass exits non-zero, read the `.log` file for the 
 
 ### 4. Verify the PDF
 
-Set `$tailored` first. A **tailored CV** is any `.tex` under `src/me/cvs/` written for a specific job
-posting — i.e. everything except the two shared templates `cv_template.tex` and `cv_template_en.tex`.
-Tailored CVs MUST be exactly one page; the templates are exempt from that assertion.
+Set `$tailored` first. A **tailored CV** is any `.tex` under `src/me/applications/` written for a
+specific job posting. The two shared templates under `src/me/templates/` (`cv_template.tex` and
+`cv_template_en.tex`) are not tailored CVs. Tailored CVs MUST be exactly one page; the templates are
+exempt from that assertion.
 
 Run this PowerShell script to verify the output PDF is structurally valid:
 ```powershell

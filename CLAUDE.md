@@ -12,24 +12,45 @@ codebase: the deliverables are `.tex` sources and the verified PDFs they compile
 ## Information flow
 
 ```
-src/me/job_postings/**.md     what a specific employer is asking for
+src/me/applications/<slug>/posting.md   what a specific employer is asking for
               +
-src/me/experiences/*.md       what this person has actually done
+src/me/experiences/*.md                 what this person has actually done
               |
               v
-src/me/cvs/cv_<target>.tex    a tailored CV, one file per posting
+src/me/applications/<slug>/match.md     requirement coverage, derived per application
+              |
+              v
+src/me/applications/<slug>/cv_<slug>.tex   a tailored CV, one per application
               |  pdflatex
               v
-src/me/cvs/cv_<target>.pdf    verified before the work is reported done
+src/me/applications/<slug>/cv_<slug>.pdf   verified before the work is reported done
 ```
 
-The only files a CV task writes are the new `.tex` under `src/me/cvs/` and the `.pdf` it compiles to.
+A CV task writes only inside its application directory: the new `.tex`, the `.pdf` it compiles to,
+and the pipeline records (`match.md`, `report.md`).
 
 | Path | Role |
 | --- | --- |
 | `src/me/experiences/` | The factual record — education, full-time, internships, research projects, side projects. Everything a CV may claim comes from here. |
-| `src/me/job_postings/` | Target requirements, one file per posting, plus per-employer `misc/` background (e.g. `exampleco/misc/`) — background informs framing, not facts about the person. |
-| `src/me/cvs/` | Output. `cv_template.tex` (PT) and `cv_template_en.tex` (EN) hold the shared preamble and style; every tailored CV is a new file alongside them, tracked with its compiled `.pdf`. |
+| `src/me/applications/<slug>/` | One application: `posting.md`, `research/` dossiers, `match.md`, the tailored `.tex` and `.pdf`, and `report.md`. Research informs framing, not facts about the person. |
+| `src/me/templates/` | `cv_template.tex` (PT) and `cv_template_en.tex` (EN) hold the shared preamble and style. Every tailored CV clones one of them. |
+
+## The pipeline
+
+One command takes a posting to a verified PDF. The `new-application` skill chains six stage skills,
+and each stage persists its files before the next starts:
+
+1. `intake-posting` writes `posting.md` — the verbatim body, structured frontmatter, and the
+   `R1..Rn` requirement list.
+2. `research-company` writes four dossiers under `research/`. Every claim carries a confidence
+   tag, a source URL, and an access date.
+3. `match-experiences` writes `match.md` — the coverage table, the held-out list, and the content
+   plan.
+4. `draft-cv` clones the template that matches `language` and writes `cv_<slug>.tex`.
+5. `compile-tex` runs the build gate — two `pdflatex` passes, then PDF verification.
+6. `verify-claims` audits every claim against `match.md` and writes the verdict into `report.md`.
+
+Each stage is also invocable alone, for reruns after an input changes.
 
 ## Invariants
 
@@ -39,16 +60,18 @@ The only files a CV task writes are the new `.tex` under `src/me/cvs/` and the `
 2. **No claim without a source.** Every role, employer, date, technology, and number in a CV traces to
    a statement in an experience file. Figures are not estimated, rounded up, or invented to strengthen
    a bullet.
-3. **Generating a CV never mutates its inputs.** `src/me/experiences/**`, `src/me/job_postings/**`,
-   `src/me/cvs/cv_template.tex`, and `src/me/cvs/cv_template_en.tex` are read-only during CV work. If
-   the underlying facts have genuinely changed, that is a separate change with its own proposal, never
-   a side effect of a tailoring task. `opencode.jsonc` `permission.edit` denies these paths.
+3. **Generating a CV never mutates its inputs.** `src/me/experiences/**`, `src/me/templates/**`, and
+   each application's `posting.md` after intake are read-only during CV work. If the underlying facts
+   have genuinely changed, that is a separate change with its own proposal, never a side effect of a
+   tailoring task. `opencode.jsonc` `permission.edit` denies these paths.
 4. **A tailored CV is exactly one page**, asserted from the compiled PDF, not estimated from the
    source. Overflow is fixed by cutting content, never by shrinking margins or fonts below template
    values.
 5. **Every CV passes the build gate before it is called done** — two `pdflatex` passes, PDF structural
-   verification, the one-page assertion, then claims traceability. Reporting a CV as finished without
-   running the gate is a defect no matter how confident the author is in the LaTeX. Procedure:
+   verification, the one-page assertion, then claims traceability. Traceability anchors to the
+   application's `match.md`: every claim walks to a coverage row and its verbatim experience quote,
+   and the verdict is recorded in `report.md`. Reporting a CV as finished without running the gate is
+   a defect no matter how confident the author is in the LaTeX. Procedure:
    `.claude/skills/compile-tex/SKILL.md`.
 6. **`.env` is never staged, committed, or reproduced into a generated document.** An exposed key is
    revoked at the provider before any cleanup commit is written.
@@ -57,6 +80,10 @@ The only files a CV task writes are the new `.tex` under `src/me/cvs/` and the `
 8. **`.gitattributes` sets `* text=auto` with `*.pdf binary`.** The `*.pdf binary` line is
    load-bearing: without it, CRLF normalization corrupts every compiled CV PDF in the repo. Never
    remove or weaken it.
+9. **Research is cited or absent.** Every external claim in a research dossier carries a confidence
+   tag, a source URL, and an access date. A section with no findings records "no public data found",
+   never invented content. Research informs framing only — vocabulary, ordering, emphasis — and never
+   adds a fact about the person. Compensation data serves the user's decisions and never enters a CV.
 
 These invariants are mirrored into `openspec/config.yaml` `context:`, which the OpenSpec CLI injects
 into every artifact it generates. The CLI does not read this file, so the duplication is deliberate —
@@ -67,8 +94,10 @@ into every artifact it generates. The CLI does not read this file, so the duplic
 | Question | Authoritative file |
 | --- | --- |
 | What has this person actually done? | `src/me/experiences/*.md` |
-| What does this employer require? | `src/me/job_postings/**.md` |
-| What preamble, fonts, spacing, and section macros does a CV use? | `src/me/cvs/cv_template.tex` (PT), `src/me/cvs/cv_template_en.tex` (EN) |
+| What does this employer require? | `src/me/applications/<slug>/posting.md` |
+| What may this CV claim, and what is held out? | `src/me/applications/<slug>/match.md` |
+| What is the employer's context? | `src/me/applications/<slug>/research/*.md` |
+| What preamble, fonts, spacing, and section macros does a CV use? | `src/me/templates/cv_template.tex` (PT), `src/me/templates/cv_template_en.tex` (EN) |
 | How is a `.tex` compiled and verified? | `.claude/skills/compile-tex/SKILL.md` |
 | How is prose written and checked? | `.claude/skills/ste-writer/SKILL.md`, config in `.vale.ini` |
 | What rules constrain every change? | this file, mirrored in `openspec/config.yaml` |
@@ -80,14 +109,15 @@ the derived file is regenerated.
 ## Traceability in practice
 
 When a posting asks for a stack the experience files do not support, the CV omits it and the gap is
-reported to the user — it is never softened with "exposure to" or "familiarity with".
+named in `match.md` and `report.md` — it is never softened with "exposure to" or "familiarity with".
 
 Concretely, the ExampleCo Data Engineer CV was built with ten stacks explicitly held out, because
 nothing in `src/me/experiences/` supported them: **Snowflake, BigQuery, dbt, LangChain, AWS, GCP,
-Kubernetes, Ray, Airflow, Hadoop**. That list is an *example of rule 2, not a fixed blocklist*. It was
-derived by reading the experience files against one posting, and it changes the moment the experience
-files change — a real new skill makes an entry on it legitimate, and a different posting produces a
-different list. Re-derive it per CV; do not copy it forward as gospel.
+Kubernetes, Ray, Airflow, Hadoop**. That list is an *example of rule 2, not a fixed blocklist*. A
+held-out list is derived fresh per application by `match-experiences`, and it lives in that
+application's `match.md`. It changes the moment the experience files change — a real new skill makes
+an entry on it legitimate, and a different posting produces a different list. Never copy a held-out
+list forward from another application.
 
 ## Writing standard (STE)
 
@@ -98,8 +128,8 @@ From 2026-07-28, write in Simplified Technical English (ASD-STE100).
   paragraph. Use the same term for the same thing every time.
 - **Markdown files.** The `ste-writer` skill applies the same rules and repairs what Vale finds. Lint
   the file you touched, not the repo. Exit the repair loop when errors reach zero; warnings are normal.
-- **Out of scope.** `src/me/**` — the experience files, the postings, and the `.tex` sources. These are
-  factual record and typeset output, not prose to improve. `.vale.ini` excludes them.
+- **Out of scope.** `src/me/**` — the experience files, the application artifacts, and the templates.
+  These are factual record and typeset output, not prose to improve. `.vale.ini` excludes them.
 - **Never let the standard change a fact.** A shorter sentence that weakens or overstates a claim is a
   defect, not a fix. Keep quotations exactly as written.
 
@@ -119,8 +149,9 @@ OpenSpec CLI is ever reinstalled, run it with `--tools claude` only — `--tools
 
 ## LaTeX toolchain (VSCode)
 
-CVs under `src/me/cvs/` are compiled locally with MiKTeX + `pdflatex`, replacing the previous
-overleaf.com workflow.
+CVs are compiled locally with MiKTeX + `pdflatex`, replacing the previous overleaf.com workflow.
+A `.tex` compiles in its own directory: `src/me/applications/<slug>/` for a tailored CV,
+`src/me/templates/` for a shared template.
 
 Prerequisites (one-time):
 
@@ -135,14 +166,14 @@ Build:
 
 - In VSCode: open the `.tex` file and save (Ctrl+S) — build-on-save is on (runs `pdflatex` twice
   automatically). Or run "LaTeX Workshop: Build LaTeX project" (Ctrl+Alt+B).
-- From a terminal (PowerShell, with the CWD set to the source directory `src/me/cvs/`):
+- From a terminal (PowerShell, with the CWD set to the `.tex` file's own directory):
   `pdflatex -synctex=1 -interaction=nonstopmode -file-line-error <filename>.tex` — run **twice** (the
   second pass resolves hyperref links). Do NOT use `-outdir` (MiKTeX's `pdflatex` doesn't support it;
   the PDF lands in the CWD).
-- Output: `src/me/cvs/<filename>.pdf`. Open it with "LaTeX Workshop: View LaTeX PDF" (Ctrl+Alt+V) in
-  the VSCode tab.
+- Output: `<filename>.pdf` next to the source. Open it with "LaTeX Workshop: View LaTeX PDF"
+  (Ctrl+Alt+V) in the VSCode tab.
 
-Clean build artifacts (keep the PDF), in `src/me/cvs/`:
+Clean build artifacts (keep the PDF), in the `.tex` file's directory:
 
 ```powershell
 Remove-Item *.aux,*.log,*.out,*.fls,*.fdb_latexmk,*.synctex.gz,*.toc -ErrorAction SilentlyContinue
