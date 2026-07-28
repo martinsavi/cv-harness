@@ -70,6 +70,7 @@ into every artifact it generates. The CLI does not read this file, so the duplic
 | What does this employer require? | `src/me/job_postings/**.md` |
 | What preamble, fonts, spacing, and section macros does a CV use? | `src/me/cvs/cv_template.tex` (PT), `src/me/cvs/cv_template_en.tex` (EN) |
 | How is a `.tex` compiled and verified? | `.claude/skills/compile-tex/SKILL.md` |
+| How is prose written and checked? | `.claude/skills/ste-writer/SKILL.md`, config in `.vale.ini` |
 | What rules constrain every change? | this file, mirrored in `openspec/config.yaml` |
 | Why was something done? | `openspec/changes/<name>/` while in flight, `openspec/specs/` once accepted |
 
@@ -87,6 +88,22 @@ Kubernetes, Ray, Airflow, Hadoop**. That list is an *example of rule 2, not a fi
 derived by reading the experience files against one posting, and it changes the moment the experience
 files change — a real new skill makes an entry on it legitimate, and a different posting produces a
 different list. Re-derive it per CV; do not copy it forward as gospel.
+
+## Writing standard (STE)
+
+From 2026-07-28, write in Simplified Technical English (ASD-STE100).
+
+- **Chat replies.** One idea per sentence, 25 words maximum. Active voice — name the actor. Use the
+  plain word: `use` not `utilize`, `before` not `prior to`, `to` not `in order to`. Keep one topic per
+  paragraph. Use the same term for the same thing every time.
+- **Markdown files.** The `ste-writer` skill applies the same rules and repairs what Vale finds. Lint
+  the file you touched, not the repo. Exit the repair loop when errors reach zero; warnings are normal.
+- **Out of scope.** `src/me/**` — the experience files, the postings, and the `.tex` sources. These are
+  factual record and typeset output, not prose to improve. `.vale.ini` excludes them.
+- **Never let the standard change a fact.** A shorter sentence that weakens or overstates a claim is a
+  defect, not a fix. Keep quotations exactly as written.
+
+CV wording is a separate standard, not yet chosen. STE does not govern `.tex` bullets.
 
 ## Planner and executor
 
