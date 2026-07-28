@@ -11,16 +11,18 @@ produces, the rules that constrain it, and how to build and commit are all in
 ├── src/me/
 │   ├── experiences/        the factual record — education, full-time, internships, research,
 │   │                       side projects; the only source of facts a CV may claim
-│   ├── job_postings/       target roles, one file per posting, plus per-employer misc/ background
-│   └── cvs/                CV sources and outputs — cv_template.tex (PT) and cv_template_en.tex (EN)
-│                           are the shared preamble/style; each tailored CV is a new .tex + .pdf
+│   ├── applications/       one directory per application — posting.md, research/ dossiers,
+│   │                       match.md, the tailored cv_<slug>.tex + .pdf, and report.md
+│   └── templates/          cv_template.tex (PT) and cv_template_en.tex (EN) — the shared
+│                           preamble and style; every tailored CV clones one of them
 ├── openspec/
 │   ├── changes/            work in flight — proposal, design, specs, tasks per change
 │   ├── specs/              accepted capability specs
 │   └── config.yaml         repo invariants injected into every generated planning artifact
 ├── .claude/
-│   ├── skills/             skills — compile-tex (build + verify) and the openspec-* set; opencode
-│   │                       discovers these too, so each skill is defined exactly once
+│   ├── skills/             skills — the six application-pipeline stages, compile-tex (build +
+│   │                       verify), ste-writer, and the openspec-* set; opencode discovers
+│   │                       these too, so each skill is defined exactly once
 │   └── commands/opsx/      OpenSpec slash commands
 ├── .vscode/settings.json   LaTeX Workshop config and pinned git decoration keys
 ├── opencode.jsonc          opencode harness — agent roster, model routing, edit permissions
@@ -38,7 +40,7 @@ panel (Ctrl+Shift+G) within a few seconds — no folder reopen required. If the 
 - Clicking a file there opens a side-by-side diff (original on the left, modified on the right).
 - Explorer badges and gutter colors appear only when there is something to show — a clean working tree
   correctly shows neither. See
-  [`CONTRIBUTING.md` → Reading git state in the editor](CONTRIBUTING.md#reading-git-state-in-the-editor)
+  [`CLAUDE.md` → Reading git state in the editor](CLAUDE.md#reading-git-state-in-the-editor)
   for what each signal means and what to check first when they seem missing.
 - Optional: install GitLens (`eamodio.gitlens`) for inline blame, commit details, and authorship
   annotations.
