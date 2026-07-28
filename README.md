@@ -10,19 +10,24 @@ produces, the rules that constrain it, and how to build and commit are all in
 .
 ├── src/me/
 │   ├── experiences/        the factual record — education, full-time, internships, research,
-│   │                       side projects; the only source of facts a CV may claim
+│   │                       side projects, and absences.md (confirmed negative facts); the only
+│   │                       source of facts a CV may claim
 │   ├── applications/       one directory per application — posting.md, research/ dossiers,
 │   │                       match.md, the tailored cv_<slug>.tex + .pdf, and report.md
-│   └── templates/          cv_template.tex (PT) and cv_template_en.tex (EN) — the shared
-│                           preamble and style; every tailored CV clones one of them
+│   ├── templates/          cv_template.tex (PT) and cv_template_en.tex (EN) — the shared
+│   │                       preamble and style; every tailored CV clones one of them
+│   └── backlog.md          open questions raised by match-experiences gaps and partials,
+│                           closed by an interview session
 ├── openspec/
 │   ├── changes/            work in flight — proposal, design, specs, tasks per change
 │   ├── specs/              accepted capability specs
 │   └── config.yaml         repo invariants injected into every generated planning artifact
 ├── .claude/
-│   ├── skills/             skills — the six application-pipeline stages, compile-tex (build +
-│   │                       verify), ste-writer, and the openspec-* set; opencode discovers
-│   │                       these too, so each skill is defined exactly once
+│   ├── skills/             skills — the six application-pipeline stages, interview-experiences
+│   │                       (with references/what-interviewers-look-for.md, the cited interviewer
+│   │                       research), compile-tex (build + verify), ste-writer, and the
+│   │                       openspec-* set; opencode discovers these too, so each skill is
+│   │                       defined exactly once
 │   └── commands/opsx/      OpenSpec slash commands
 ├── .vscode/settings.json   LaTeX Workshop config and pinned git decoration keys
 ├── opencode.jsonc          opencode harness — agent roster, model routing, edit permissions

@@ -26,14 +26,30 @@ src/me/applications/<slug>/cv_<slug>.tex   a tailored CV, one per application
 src/me/applications/<slug>/cv_<slug>.pdf   verified before the work is reported done
 ```
 
+`match.md` also feeds a slower loop, back into the record, that closes between pipeline runs:
+
+```
+src/me/applications/<slug>/match.md     gap and partial requirement rows
+              |
+              v
+src/me/backlog.md                       one open row per gap, cites the application and requirement
+              |
+              v
+interview session (user-present)        answers backlog rows and needs: markers
+              |
+              v
+src/me/experiences/*.md                 gains the answered fact; the next match run sees it
+```
+
 A CV task writes only inside its application directory: the new `.tex`, the `.pdf` it compiles to,
 and the pipeline records (`match.md`, `report.md`).
 
 | Path | Role |
 | --- | --- |
-| `src/me/experiences/` | The factual record — education, full-time, internships, research projects, side projects. Everything a CV may claim comes from here. |
+| `src/me/experiences/` | The factual record — education, full-time, internships, research projects, side projects, and `absences.md` (confirmed negative facts). Everything a CV may claim comes from here. |
 | `src/me/applications/<slug>/` | One application: `posting.md`, `research/` dossiers, `match.md`, the tailored `.tex` and `.pdf`, and `report.md`. Research informs framing, not facts about the person. |
 | `src/me/templates/` | `cv_template.tex` (PT) and `cv_template_en.tex` (EN) hold the shared preamble and style. Every tailored CV clones one of them. |
+| `src/me/backlog.md` | Open questions raised by `match-experiences` gaps and partials. An interview session closes each row. |
 
 ## The pipeline
 
@@ -54,16 +70,18 @@ Each stage is also invocable alone, for reruns after an input changes.
 
 ## Invariants
 
-1. **`src/me/experiences/*.md` is the single source of factual truth.** A CV is a derivative artifact.
-   It may reframe, condense, or reorder what the experience files say; it must not introduce a fact
-   they do not contain.
+1. **`src/me/experiences/*.md` is the single source of factual truth.** The record includes
+   `absences.md`, which holds confirmed negative facts — terms the user has stated they never used.
+   A CV is a derivative artifact. It may reframe, condense, or reorder what the experience files say;
+   it must not introduce a fact they do not contain.
 2. **No claim without a source.** Every role, employer, date, technology, and number in a CV traces to
    a statement in an experience file. Figures are not estimated, rounded up, or invented to strengthen
    a bullet.
 3. **Generating a CV never mutates its inputs.** `src/me/experiences/**`, `src/me/templates/**`, and
-   each application's `posting.md` after intake are read-only during CV work. If the underlying facts
-   have genuinely changed, that is a separate change with its own proposal, never a side effect of a
-   tailoring task. `opencode.jsonc` `permission.edit` denies these paths.
+   each application's `posting.md` after intake are read-only during CV work. The record's one
+   sanctioned update path is a user-present interview session
+   (`.claude/skills/interview-experiences/SKILL.md`) or a dedicated change with its own proposal;
+   CV work still never writes it. `opencode.jsonc` `permission.edit` denies these paths.
 4. **A tailored CV is exactly one page**, asserted from the compiled PDF, not estimated from the
    source. Overflow is fixed by cutting content, never by shrinking margins or fonts below template
    values.
@@ -94,11 +112,14 @@ into every artifact it generates. The CLI does not read this file, so the duplic
 | Question | Authoritative file |
 | --- | --- |
 | What has this person actually done? | `src/me/experiences/*.md` |
+| What has the user confirmed they never used? | `src/me/experiences/absences.md` |
+| What is still unanswered about the record? | `src/me/backlog.md` |
 | What does this employer require? | `src/me/applications/<slug>/posting.md` |
 | What may this CV claim, and what is held out? | `src/me/applications/<slug>/match.md` |
 | What is the employer's context? | `src/me/applications/<slug>/research/*.md` |
 | What preamble, fonts, spacing, and section macros does a CV use? | `src/me/templates/cv_template.tex` (PT), `src/me/templates/cv_template_en.tex` (EN) |
 | How is a `.tex` compiled and verified? | `.claude/skills/compile-tex/SKILL.md` |
+| How does the record gain new facts? | `.claude/skills/interview-experiences/SKILL.md` |
 | How is prose written and checked? | `.claude/skills/ste-writer/SKILL.md`, config in `.vale.ini` |
 | What rules constrain every change? | this file, mirrored in `openspec/config.yaml` |
 | Why was something done? | `openspec/changes/<name>/` while in flight, `openspec/specs/` once accepted |
