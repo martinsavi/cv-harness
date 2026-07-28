@@ -17,9 +17,6 @@ dist/
 build/
 *.egg-info/
 
-# Local plan/evidence artifacts
-.omo/
-
 # LaTeX auxiliary files (regenerable; never commit)
 *.aux
 *.log
