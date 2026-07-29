@@ -58,10 +58,12 @@ and each stage persists its files before the next starts:
 
 1. `intake-posting` writes `posting.md` — the verbatim body, structured frontmatter, and the
    `R1..Rn` requirement list.
-2. `research-company` writes four dossiers under `research/`. Every claim carries a confidence
-   tag, a source URL, and an access date. It generates a localized search plan and a structured
-   findings log (`research/search_plan.json`, `research/findings.json`). A validation gate holds
-   the stage until the compensation headline matches qualified findings.
+2. `research-company` writes four dossiers under `research/`. It fetches snapshots to a cache
+   (`research/raw/` with `index.json`) and uses manually saved pages (`research/manual/` with
+   `manifest.json`). Every claim carries a confidence tag, a source URL, and an access date. It
+   generates a localized search plan and a structured findings log (`research/search_plan.json`,
+   `research/findings.json`). A validation gate holds the stage until the compensation headline
+   matches qualified findings.
 3. `match-experiences` writes `match.md` — the coverage table, the held-out list, and the content
    plan.
 4. `draft-cv` clones the template that matches `language` and writes `cv_<slug>.tex`.
