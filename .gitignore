@@ -39,3 +39,9 @@ build/
 *.ind
 *.bcf
 *.run.xml
+
+# Research snapshots and manual pages (not tracked; index and manifest stay tracked)
+/src/me/applications/*/research/raw/*
+!/src/me/applications/*/research/raw/index.json
+/src/me/applications/*/research/manual/*
+!/src/me/applications/*/research/manual/manifest.json
