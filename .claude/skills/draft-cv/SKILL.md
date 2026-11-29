@@ -1,51 +1,34 @@
 ---
 name: draft-cv
-description: "Draft the tailored cv_<slug>.tex for an application: clone the template that matches the posting language, write only bullets that trace to match.md coverage rows, apply the evidence-backed keyword map, and target one page. Use after matching, or alone for a redraft. Triggers: 'draft cv', 'write the cv', 'redraft', 'tailor the resume', 'write the tex'."
+description: "Draft the tailored one-page CV for an application from templates/cv_template.tex, using only facts in me/experiences and the keywords in research.md, then build and check it until it passes. Triggers: 'draft the cv', 'tailor the resume', 'redo the cv'."
 ---
 
 # draft-cv
 
-Drafting writes `src/me/applications/<slug>/cv_<slug>.tex`. It starts as a
-clone of the shared template. It stays within the one-page budget from the
-start.
+Reads `posting.md`, `research.md`, `me/experiences/*.md`. Writes
+`me/applications/<slug>/cv_<slug>.tex` and its PDF.
 
-## Clone the template
+## Choose
 
-Read `language` from `posting.md`. Clone `src/me/templates/cv_template.tex`
-for `pt` and `src/me/templates/cv_template_en.tex` for `en`. The templates are
-read-only. The clone never weakens the template's margins, font sizes, or
-spacing.
+- Assume an AI screener reads it first. Keep what the posting and the company value; drop the
+  rest, even if it is impressive (e.g. a licence the role doesn't ask for).
+- Rank entries by relevance to the requirements and the research keywords.
+- Use the posting's and the company's own words where the record supports them.
 
-## Bullets trace to coverage rows
+## Write
 
-Every factual claim in the `.tex` traces to a coverage row in `match.md`, and
-through it to a verbatim experience quote. A claim covers a role, an employer,
-a date, a technology, or a number. A claim without a row is a defect. Fix it
-before the build gate, not after. When a bullet names a tool no row supports,
-remove the bullet or rewrite it to supported content.
+- **Summary:** 2 lines, first person. Who you are professionally and what you bring. No degree
+  (it's in Education) and no tool list (it's in Skills). Sentences must connect.
+- **Bullets:** at most 2 lines, every line filled to the right margin. Shape: action, then
+  measurable result with its baseline (XYZ / STAR). Name the tool briefly; skip mechanism detail.
+- **Skills:** one line per group, specific techniques over generic tools.
+- Product names may link to their public page (text only, no bare URLs).
+- **Fill the page.** No empty space at the bottom: add the next most relevant record-backed item.
 
-## Keyword mirroring
+## Build loop
 
-Apply the keyword map from `match.md`. Use the posting's vocabulary only where
-the map supplies an evidence-backed mapping for the same work. Never soften a
-gap with phrases such as "exposure to" or "familiarity with". Never name a
-held-out technology anywhere in the CV.
+1. `pdflatex` twice (never shrink margins or fonts below the template to fit).
+2. `python tools/cv_check.py cv_<slug>.pdf cv.png`, then look at `cv.png`.
+3. Rewrite bullets until the check prints `ALL OK`, the page is one page and full.
 
-## The one-page budget
-
-Write to the bullet budget in the content plan. On overflow, cut content in
-this fixed order:
-
-1. Lowest-relevance bullets first.
-2. Then whole entries by relevance.
-
-Margins, font sizes, and spacing below template values are never the fix.
-
-## Must NOT do
-
-- Do NOT edit either template.
-- Do NOT write a claim that has no coverage row.
-- Do NOT use softener phrases for gaps.
-- Do NOT shrink layout values to fit content.
-- Do NOT skip the build gate after drafting. Run `compile-tex`, then
-  `verify-claims`.
+Then run `verify-claims`.

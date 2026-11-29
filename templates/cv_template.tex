@@ -1,0 +1,51 @@
+% One-page CV template. Clone it per application; never shrink margins or fonts to fit.
+% Build: pdflatex twice, then python tools/cv_check.py cv.pdf cv.png
+\documentclass[11pt,letterpaper]{article}
+\usepackage[top=0.4in,bottom=0.4in,left=0.5in,right=0.5in]{geometry}
+\usepackage[default]{lato}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\input{glyphtounicode}
+\pdfgentounicode=1
+
+\titlespacing*{\section}{0pt}{8pt}{12pt}
+\titleformat{\section}{\large}{}{0pt}{}[\vspace{1pt}\titlerule\vspace{-8pt}]
+\renewcommand\labelitemi{$\vcenter{\hbox{\small$\bullet$}}$}
+\setlist[itemize]{itemsep=-2pt, leftmargin=12pt, topsep=2pt}
+
+\begin{document}
+
+\centerline{\Huge Your Name}
+\begin{center}
+  \begin{tabular}{ r | l }
+    \hspace{-12px} you@example.com & \href{https://www.linkedin.com/in/your-profile/}{linkedin.com/in/your-profile/} \\
+    \multicolumn{2}{c}{City, Country}
+  \end{tabular}
+\end{center}
+
+\section*{Summary}
+Two lines, first person: who you are professionally and what you bring, in the posting's words.
+
+\section*{Experience}
+\textbf{Role,} Organization -- Location \hfill Mon YYYY -- Mon YYYY
+\begin{itemize}
+  \item Action verb, what you did, with which tool, and the measurable result with its baseline.
+\end{itemize}
+\vspace{3pt}
+
+\section*{Projects}
+\textbf{Project} (personal, Mon YYYY -- present): what it does and what it proves.
+
+\section*{Education}
+\textbf{University} -- Degree \hfill Mon YYYY -- Mon YYYY
+
+\section*{Skills and Languages}
+\textbf{Group:} specific skills the posting asks for \\
+\textbf{Languages:} Language (level)
+
+\end{document}

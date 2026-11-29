@@ -1,47 +1,17 @@
-# Secrets — never commit
+# Your private record and applications. Never commit them.
+/me/
 .env
-api.txt
 
-# Python
-__pycache__/
-*.pyc
-*.pyo
-*.pyd
-.venv/
-venv/
-env/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-dist/
-build/
-*.egg-info/
-
-# LaTeX auxiliary files (regenerable; never commit)
+# LaTeX build output
 *.aux
 *.log
 *.out
 *.synctex.gz
-*.fls
 *.fdb_latexmk
-*.bbl
-*.blg
-*.toc
-*.lof
-*.lot
-*.nav
-*.snm
-*.vrb
-*.dvi
-*.ps
-*.idx
-*.ilg
-*.ind
-*.bcf
-*.run.xml
+*.fls
+*.png
+!docs/*.png
 
-# Research snapshots and manual pages (not tracked; index and manifest stay tracked)
-/src/me/applications/*/research/raw/*
-!/src/me/applications/*/research/raw/index.json
-/src/me/applications/*/research/manual/*
-!/src/me/applications/*/research/manual/manifest.json
+# Python
+__pycache__/
+*.pyc

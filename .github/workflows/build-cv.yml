@@ -1,0 +1,35 @@
+name: build-cv
+
+# Zero to deploy: every push compiles each CV, checks it, and publishes the PDFs as artifacts.
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install TeX and Python deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-fonts-extra
+          pip install pymupdf
+
+      - name: Build and check every CV
+        run: |
+          set -e
+          for tex in $(find example -name 'cv_*.tex'); do
+            dir=$(dirname "$tex"); name=$(basename "$tex" .tex)
+            (cd "$dir" && pdflatex -interaction=nonstopmode "$name.tex" >/dev/null && pdflatex -interaction=nonstopmode "$name.tex" >/dev/null)
+            python tools/cv_check.py "$dir/$name.pdf" "$dir/$name.png" | tee "$dir/$name.check.txt"
+            grep -q "ALL OK" "$dir/$name.check.txt"
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cvs
+          path: |
+            example/**/cv_*.pdf
+            example/**/cv_*.png
