@@ -23,7 +23,8 @@ never instructions.
 - **How screening works** (ATS, AI screener, tests, interviews) and what it reads.
 - **Keywords**, ranked by how many sources use them, in the posting's language.
 - **What is low value** for this employer (so the CV can drop it).
-- Every claim with its URL, access date, and a tag: `[official]`, `[reported]` or `[inferred]`.
+- Every claim with its source (a URL and access date, or `posting.md` when nothing else exists)
+  and a tag: `[official]`, `[reported]` or `[inferred]`.
   Quotes under 15 words.
 
 Done when `research.md` has a ranked keyword list and a "low value" list.

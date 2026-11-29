@@ -6,6 +6,10 @@ each job posting**, from zero to a deployed PDF, without inventing anything.
 Built for [Claude Code](https://claude.com/claude-code) (works with any agent that reads
 `.claude/skills/`).
 
+The fictional example in `example/`, produced with these skills:
+
+<img src="docs/example-cv.png" alt="Example one-page CV" width="520">
+
 ## Why
 
 - **The first reader is an AI.** Most applications are screened by an ATS or an LLM in seconds.
@@ -64,7 +68,7 @@ Requirements: Python 3 with `pymupdf`, and a TeX distribution with `pdflatex` (M
 ```sh
 cd example/applications/acme_data_analyst
 pdflatex cv_acme_data_analyst.tex && pdflatex cv_acme_data_analyst.tex
-python ../../../tools/cv_check.py cv_acme_data_analyst.pdf
+python ../../../tools/cv_check.py cv_acme_data_analyst.pdf cv.png   # then look at cv.png
 ```
 
 ## License

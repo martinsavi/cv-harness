@@ -9,6 +9,7 @@ estimate, round up, or infer a fact on the user's behalf.
 
 ## Where things live
 
+- `me/profile.md`: name, contacts, location, languages.
 - `me/experiences/*.md`: the factual record, one entry per piece of work
   (format: `templates/experience-entry.md`). Only user-stated facts, each dated.
 - `me/applications/<slug>/`: one folder per application: `posting.md`, `research.md`,

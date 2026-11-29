@@ -17,6 +17,8 @@ Reads `posting.md`, `research.md`, `me/experiences/*.md`. Writes
 
 ## Write
 
+- **Header:** name and contacts from `me/profile.md`. Delete template sections the record can't
+  back (e.g. Projects, if there are none).
 - **Summary:** 2 lines, first person. Who you are professionally and what you bring. No degree
   (it's in Education) and no tool list (it's in Skills). Sentences must connect.
 - **Bullets:** at most 2 lines, every line filled to the right margin. Shape: action, then
@@ -24,11 +26,19 @@ Reads `posting.md`, `research.md`, `me/experiences/*.md`. Writes
 - **Skills:** one line per group, specific techniques over generic tools.
 - Product names may link to their public page (text only, no bare URLs).
 - **Fill the page.** No empty space at the bottom: add the next most relevant record-backed item.
+  If the record runs out before the page is full, **stop and run `interview-experiences`**. Never
+  pad with filler words, vague claims or repeated facts to reach the margin or the bottom.
+- To fill a line, add a real detail from the entry (a scope, a count, a tool, who used it),
+  or cut words to drop a line. Never add words that carry no fact.
 
 ## Build loop
 
-1. `pdflatex` twice (never shrink margins or fonts below the template to fit).
+1. `pdflatex` twice. Never shrink margins, fonts or spacing below the template to fit; when the
+   page is a few percent short, slightly larger section spacing is fine.
 2. `python tools/cv_check.py cv_<slug>.pdf cv.png`, then look at `cv.png`.
-3. Rewrite bullets until the check prints `ALL OK`, the page is one page and full.
+3. Rewrite bullets until the check prints `ALL OK` (one page, bullets filled, page >= 95% full).
+
+Windows/Git Bash: write `.tex` files with an editor tool, not shell heredocs (backslashes get
+mangled).
 
 Then run `verify-claims`.
